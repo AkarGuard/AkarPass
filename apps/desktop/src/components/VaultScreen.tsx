@@ -36,6 +36,7 @@ export function VaultScreen({ vaultService, navigate }: VaultScreenProps) {
   const [editingEntry, setEditingEntry] = useState<VaultEntry | null | undefined>(undefined);
   const [searchQuery, setSearchQuery] = useState("");
   const [syncing, setSyncing] = useState(false);
+  const [syncError, setSyncError] = useState("");
 
   const refreshVault = useCallback(() => {
     const v = vaultService.getActiveVault();
@@ -97,10 +98,16 @@ export function VaultScreen({ vaultService, navigate }: VaultScreenProps) {
 
   async function handleSync() {
     setSyncing(true);
+    setSyncError("");
     try {
       await vaultService.syncActiveVault();
-      refreshVault();
+      // The entry on screen may have changed on another device.
+      setSelectedEntry(null);
+      setRightPanel(null);
+    } catch (err: unknown) {
+      setSyncError(err instanceof Error ? err.message : String(err));
     } finally {
+      refreshVault();
       setSyncing(false);
     }
   }
@@ -172,6 +179,16 @@ export function VaultScreen({ vaultService, navigate }: VaultScreenProps) {
 
   return (
     <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", overflow: "hidden" }}>
+      {syncError && (
+        <div role="alert" onClick={() => setSyncError("")} style={{
+          position: "fixed", bottom: 16, left: "50%", transform: "translateX(-50%)", zIndex: 50,
+          padding: "9px 14px", background: "var(--color-surface)", border: "1px solid var(--color-danger)",
+          borderRadius: 7, color: "var(--color-danger)", fontSize: 12.5, cursor: "pointer",
+          boxShadow: "var(--shadow-sm)",
+        }}>
+          {syncError}
+        </div>
+      )}
       <AutofillBanner />
       <div style={{ flex: 1, display: "flex", overflow: "hidden" }}>
       {/* Sidebar */}

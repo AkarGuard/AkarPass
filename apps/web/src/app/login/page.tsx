@@ -2,22 +2,10 @@
 
 import { useRouter } from "next/navigation";
 import { LoginView } from "@akarpass/ui";
-import { supabase } from "@/lib/supabase";
+import { signIn, signOut, signUp } from "@akarpass/sync";
 import * as vaultService from "@/lib/vault-service";
 
-const authService = {
-  async signIn(email: string, password: string) {
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
-    return error?.message ? { error: error.message } : {};
-  },
-  async signUp(email: string, password: string) {
-    const { error } = await supabase.auth.signUp({ email, password });
-    return error?.message ? { error: error.message } : {};
-  },
-  async signOut() {
-    await supabase.auth.signOut();
-  },
-};
+const authService = { signIn, signUp, signOut };
 
 export default function LoginPage() {
   const router = useRouter();

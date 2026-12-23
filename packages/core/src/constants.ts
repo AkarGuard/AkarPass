@@ -1,7 +1,7 @@
 /** Application-wide constants. */
 
 export const APP_NAME = "AkarPass";
-export const APP_VERSION = "0.1.0";
+export const APP_VERSION = "0.4.0";
 
 /** Auto-lock timeout in milliseconds (5 minutes default). */
 export const DEFAULT_LOCK_TIMEOUT_MS = 5 * 60 * 1000;
@@ -33,7 +33,7 @@ export const CHARSET = {
   ambiguous: "0Oll1I",
 } as const;
 
-/** Supabase table names. */
+/** Server table names. */
 export const DB_TABLES = {
   vaults: "vaults",
   users: "users",

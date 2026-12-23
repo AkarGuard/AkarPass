@@ -2,7 +2,7 @@ import React from "react";
 import ReactDOM from "react-dom/client";
 import { BrowserRouter, Routes, Route, Navigate, useNavigate } from "react-router-dom";
 import { getCurrentWindow } from "@tauri-apps/api/window";
-import { supabase } from "./lib/supabase.js";
+import { getAccountSession, signIn, signOut, signUp } from "@akarpass/sync";
 import * as vaultService from "./lib/vault-service.js";
 import { AppShell } from "./components/AppShell.js";
 import { LoginScreen } from "./components/LoginScreen.js";
@@ -12,21 +12,7 @@ import { PickerApp } from "./components/PickerApp.js";
 import { LanguageProvider } from "./lib/i18n/index.js";
 import "./globals.css";
 
-const authService = {
-  async signIn(email: string, password: string): Promise<{ error?: string }> {
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
-    if (error) return { error: error.message };
-    return {};
-  },
-  async signUp(email: string, password: string): Promise<{ error?: string }> {
-    const { error } = await supabase.auth.signUp({ email, password });
-    if (error) return { error: error.message };
-    return {};
-  },
-  async signOut() {
-    await supabase.auth.signOut();
-  },
-};
+const authService = { signIn, signUp, signOut };
 
 function LoginPage() {
   const navigate = useNavigate();
@@ -64,10 +50,7 @@ function VaultPage() {
 }
 
 function RootRedirect() {
-  const hasSession = Object.keys(localStorage).some(
-    (k) => k.startsWith("sb-") && k.endsWith("-auth-token"),
-  );
-  return <Navigate to={hasSession ? "/vault" : "/login"} replace />;
+  return <Navigate to={getAccountSession() ? "/vault" : "/login"} replace />;
 }
 
 // This bundle is loaded by BOTH the main and picker windows. Branch on window

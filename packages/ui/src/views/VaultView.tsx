@@ -61,8 +61,9 @@ export function VaultView({ vaultService, navigate }: Props) {
 
   async function handleSync() {
     setSyncing(true);
-    try { await vaultService.syncActiveVault(); refreshVault(); }
-    finally { setSyncing(false); }
+    try { await vaultService.syncActiveVault(); }
+    catch (err) { alert(err instanceof Error ? err.message : String(err)); }
+    finally { refreshVault(); setSyncing(false); }
   }
 
   async function handleDeleteEntry(id: string) {

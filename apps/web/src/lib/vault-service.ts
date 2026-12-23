@@ -22,7 +22,10 @@ import {
   type VaultEntry,
 } from "@akarpass/core";
 import { IdbStorageDriver, type StoredVault } from "@akarpass/storage";
-import { syncVault, pullRemoteVaults } from "@akarpass/sync";
+import { configureApi, syncVault, pullRemoteVaults } from "@akarpass/sync";
+
+// Only set for self-hosted servers.
+configureApi(process.env["NEXT_PUBLIC_AKARPASS_API_URL"]);
 
 const storage = new IdbStorageDriver();
 
@@ -193,7 +196,15 @@ export async function changeMasterPassword(
 
 export async function syncActiveVault(): Promise<void> {
   if (!_activeVaultId) return;
-  await syncVault(_activeVaultId, storage);
+  const result = await syncVault(_activeVaultId, storage);
+  if (result.status === "error") throw new Error(result.error);
+  // The open vault must follow a pull, or the next save would overwrite it.
+  if (result.status === "pulled" && _masterPassword) {
+    if (!(await unlockVault(_activeVaultId, _masterPassword))) {
+      lockVault();
+      throw new Error("The master password was changed on another device. Unlock the vault again.");
+    }
+  }
 }
 
 export async function pullVaultsFromCloud(): Promise<number> {

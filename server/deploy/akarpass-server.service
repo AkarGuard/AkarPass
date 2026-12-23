@@ -1,0 +1,24 @@
+[Unit]
+Description=AkarPass sync server
+After=network.target postgresql.service
+
+[Service]
+User=akarpass
+Group=akarpass
+WorkingDirectory=/opt/akarpass-server
+Environment=NODE_ENV=production PORT=3020 HOST=127.0.0.1
+Environment=PGHOST=/var/run/postgresql PGUSER=akarpass PGDATABASE=akarpass
+ExecStart=/usr/bin/node server.mjs
+Restart=always
+RestartSec=3
+MemoryMax=768M
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+
+[Install]
+WantedBy=multi-user.target

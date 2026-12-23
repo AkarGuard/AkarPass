@@ -67,7 +67,7 @@ export interface MlKemEncapsulationResult {
 /**
  * The complete encrypted vault blob stored in the database.
  *
- * Nothing here is plaintext.  The server (Supabase) stores this opaque object
+ * Nothing here is plaintext.  The sync server stores this opaque object
  * and can never derive any vault content without the user's master password.
  *
  * Encryption layers:

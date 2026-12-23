@@ -7,11 +7,11 @@
 | Adversary | Capability | Mitigation |
 |-----------|------------|------------|
 | Passive network eavesdropper | Intercept HTTPS traffic | TLS + HSTS. All data encrypted before transmission. |
-| Compromised Supabase server | Read database rows | Zero-knowledge: only encrypted blobs stored |
-| Supabase employee / insider | Full database access | Same as above — no plaintext ever reaches server |
+| Compromised sync server | Read database rows | Zero-knowledge: only encrypted blobs stored |
+| Server operator / insider | Full database access | Same as above — no plaintext ever reaches server |
 | Malicious browser extension | Read page memory | Vault never lives in the browser; autofill is driven from the native desktop app |
 | XSS attacker | Inject scripts | CSP headers, no eval(), no innerHTML with user data |
-| CSRF attacker | Forge requests | Supabase JWT (Bearer token) required — cookie-free |
+| CSRF attacker | Forge requests | Bearer token required — cookie-free |
 | Nation-state (future quantum) | Break classical crypto | ML-KEM-768 post-quantum KEM layer |
 | Brute force (offline, stolen encrypted blob) | Try passwords | Argon2id 64 MiB memory cost makes GPU attacks impractical |
 | Physical access to device | Read memory/swap | Memory wiping after use; Tauri can use mlock() |
@@ -29,7 +29,7 @@
 ### 1. Zero-Knowledge Design
 
 ```
-User Device                           Supabase (Server)
+User Device                           Sync server
 ──────────────────────────────        ──────────────────
 Master Password  (never leaves)
      ↓ Argon2id
@@ -40,18 +40,18 @@ Encrypted Blob   ─────────────────► encrypte
 ```
 
 The server is used as **dumb encrypted storage only**. It authenticates users
-(via Supabase JWT) but has no ability to read vault contents.
+(via a session token) but has no ability to read vault contents.
 
 ### 2. Authentication vs. Encryption
 
 | Concept | Technology | Purpose |
 |---------|------------|---------|
-| Account authentication | Supabase Auth (email + password + JWT) | Identify who can access which encrypted blobs |
+| Account authentication | Email + account password (stored as scrypt hash), session token | Identify who can access which encrypted blobs |
 | Vault encryption | Argon2id + AES-256-GCM + ML-KEM | Protect vault contents from anyone |
 
-These are **separate and independent**. Compromising Supabase auth does not
+These are **separate and independent**. Compromising an account does not
 give access to vault contents. Losing your master password does not give
-an attacker Supabase account access (and vice versa).
+an attacker account access (and vice versa).
 
 ### 3. Key Separation
 
@@ -85,10 +85,10 @@ somehow compromised, other vaults remain unaffected.
 - `rel="noopener noreferrer"` on all external links
 
 ### SQL Injection
-- Not applicable — we use Supabase's parameterised API, not raw SQL client-side
+- Not applicable — the server uses parameterised queries only
 
 ### CSRF
-- Supabase uses Bearer JWT in Authorization header, not cookies
+- The API uses a Bearer token in the Authorization header, not cookies
 - No CSRF tokens needed (cookie-free auth)
 
 ---
@@ -156,9 +156,9 @@ wipeAll(masterKey, dek, sharedSecret, privateKeyBytes);
   - Browser tab hidden (debounced)
   - Manual lock button
 
-### Supabase Session
-- JWT expires after 1 hour, auto-refreshed
-- Refresh token rotation enabled
+### Account Session
+- Random 256-bit token; the server stores only its SHA-256 hash
+- Expires after 90 days without use; signing out revokes it immediately
 - Session persisted in `localStorage` (browser-managed, same-origin only)
 
 ---
@@ -166,8 +166,8 @@ wipeAll(masterKey, dek, sharedSecret, privateKeyBytes);
 ## Transport Security
 
 - HTTPS enforced via HSTS: `max-age=63072000; includeSubDomains; preload`
-- Supabase connections are HTTPS + WSS only
-- Desktop app CSP limits `connect-src` to `https://*.supabase.co` and `wss://*.supabase.co`
+- Server connections are HTTPS only
+- Desktop app CSP limits `connect-src` to `https://dash.akarguard.net`
 
 ---
 

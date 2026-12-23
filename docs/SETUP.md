@@ -6,7 +6,7 @@
 |------|---------|---------|
 | Node.js | ≥ 20 | JavaScript runtime |
 | pnpm | ≥ 9 | Package manager (supply-chain hardened) |
-| Supabase CLI | latest | Local Supabase instance |
+| PostgreSQL | ≥ 14 | Only for your own sync server |
 | Rust + Cargo | ≥ 1.77 | Tauri desktop backend |
 | Xcode | ≥ 15 | iOS mobile (macOS only) |
 | Android Studio | latest | Android mobile |
@@ -16,8 +16,8 @@
 ## 1. Clone & Install
 
 ```bash
-git clone https://github.com/your-org/akarpass
-cd akarpass
+git clone https://github.com/AkarGuard/AkarPass
+cd AkarPass
 
 # Install dependencies (frozen lockfile — no unexpected updates)
 pnpm install --frozen-lockfile
@@ -25,55 +25,16 @@ pnpm install --frozen-lockfile
 
 ---
 
-## 2. Supabase Setup
+## 2. Sync Server (optional)
 
-### Option A: Local (recommended for development)
-
-```bash
-# Install Supabase CLI
-npm install -g supabase
-
-# Start local Supabase (Docker required)
-cd supabase
-supabase start
-
-# Apply schema + RLS
-supabase db reset
-# This runs supabase/schema.sql then supabase/rls.sql automatically
-
-# View local Studio
-open http://localhost:54323
-```
-
-### Option B: Cloud (production)
-
-1. Create a project at [supabase.com](https://supabase.com)
-2. Go to SQL Editor → run `supabase/schema.sql`
-3. Go to SQL Editor → run `supabase/rls.sql`
-4. Copy your project URL and anon key
+The apps use the default sync server out of the box. To run your own, follow
+[server/README.md](../server/README.md).
 
 ---
 
 ## 3. Environment Variables
 
-```bash
-cd apps/web
-cp ../../.env.example .env.local
-```
-
-Edit `.env.local`:
-
-```env
-# For local development (from `supabase start` output)
-NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321
-NEXT_PUBLIC_SUPABASE_ANON_KEY=<your-local-anon-key>
-
-# For production
-# NEXT_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
-# NEXT_PUBLIC_SUPABASE_ANON_KEY=<your-anon-key>
-```
-
-**NEVER add the service role key** — it's not needed and would break the zero-knowledge model.
+None are required. `.env.example` lists the two variables for a self-hosted server.
 
 ---
 
@@ -150,13 +111,9 @@ node --experimental-require-module
 
 ## Production Checklist
 
-- [ ] Set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY`
-- [ ] Enable email confirmations in Supabase Auth settings
+- [ ] Run the sync server behind TLS and set `NEXT_PUBLIC_AKARPASS_API_URL`
 - [ ] Enable HTTPS (required — HSTS header enforces it)
-- [ ] Set strong password requirements in Supabase Auth
-- [ ] Enable rate limiting in Supabase Dashboard
 - [ ] Review and tighten CSP headers in `next.config.ts`
-- [ ] Set up Supabase database backups
+- [ ] Set up PostgreSQL backups
 - [ ] Run `pnpm audit` and fix any high/critical findings
-- [ ] Enable 2FA for Supabase dashboard access
 - [ ] Remove the `unsafe-eval` CSP directive (requires Next.js config update)

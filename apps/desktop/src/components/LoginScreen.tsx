@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useT } from "../lib/i18n/index.js";
 
 interface AuthService {
@@ -65,6 +65,11 @@ export function LoginScreen({ authService, vaultService, navigate }: LoginScreen
   const [loading, setLoading] = useState(false);
   const [showPw, setShowPw] = useState(false);
   const [showMPw, setShowMPw] = useState(false);
+  // A device that already has a vault keeps it: sign-up then only adds an account.
+  const [hasVault, setHasVault] = useState(false);
+  useEffect(() => {
+    vaultService.listLocalVaults().then((v) => setHasVault(v.length > 0)).catch(() => {});
+  }, [vaultService]);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -77,9 +82,10 @@ export function LoginScreen({ authService, vaultService, navigate }: LoginScreen
         const vaults = await vaultService.listLocalVaults();
         navigate(vaults.length > 0 ? "/unlock" : "/vault");
       } else {
+        if (!hasVault && !masterPassword) { setError(t("login.error.masterRequired")); return; }
         const { error: authErr } = await authService.signUp(email, password);
         if (authErr) { setError(authErr); return; }
-        if (!masterPassword) { setError(t("login.error.masterRequired")); return; }
+        if (hasVault) { navigate("/unlock"); return; }
         await vaultService.createNewVault(masterPassword, vaultName || t("login.defaultVaultName"));
         navigate("/vault");
       }
@@ -136,7 +142,7 @@ export function LoginScreen({ authService, vaultService, navigate }: LoginScreen
           </div>
         </div>
 
-        <p style={{ color: "rgba(255,255,255,0.18)", fontSize: 10.5 }}>v0.3.1 · MIT License</p>
+        <p style={{ color: "rgba(255,255,255,0.18)", fontSize: 10.5 }}>v0.4.0 · MIT License</p>
       </div>
 
       {/* ── Right: form panel ── */}
@@ -192,7 +198,7 @@ export function LoginScreen({ authService, vaultService, navigate }: LoginScreen
               />
             </div>
 
-            {mode === "signup" && (
+            {mode === "signup" && !hasVault && (
               <>
                 <div>
                   <label style={LABEL}>{t("login.field.masterPassword")}</label>

@@ -24,13 +24,13 @@ akarpass/
 │   ├── crypto/       # Cryptography engine (Argon2id + AES-256-GCM + ML-KEM)
 │   ├── core/         # Domain types, vault CRUD, password generator
 │   ├── storage/      # IndexedDB (web) + file (desktop) storage
-│   ├── sync/         # Supabase zero-knowledge sync
-│   ├── auth/         # Session management, WebAuthn biometric, Supabase auth
+│   ├── sync/         # Zero-knowledge sync client
+│   ├── auth/         # Session management, WebAuthn biometric
 │   └── ui/           # Shared React components
 │
-└── supabase/
-    ├── schema.sql    # Database schema
-    └── rls.sql       # Row Level Security policies (critical)
+└── server/           # Sync server (Node.js + PostgreSQL)
+    ├── server.mjs    # API
+    └── schema.sql    # Database schema
 ```
 
 ---
@@ -78,7 +78,7 @@ See [docs/ENCRYPTION.md](docs/ENCRYPTION.md) for the complete design.
 | Password hardening | Argon2id (memory-hard) |
 | Post-quantum KEM | ML-KEM-768 (CRYSTALS-Kyber, NIST FIPS 203) |
 | Transport | HTTPS + HSTS |
-| Access control | Supabase RLS (user_id = auth.uid()) |
+| Access control | Every query is scoped to the signed-in account |
 | Session security | Auto-lock, clipboard clearing |
 
 ---
@@ -89,12 +89,7 @@ See [docs/ENCRYPTION.md](docs/ENCRYPTION.md) for the complete design.
 # Prerequisites: Node 20+, pnpm 9+
 pnpm install --frozen-lockfile
 
-# Set up Supabase (local)
-cd supabase && supabase start && supabase db reset
-
-# Configure environment
-cp .env.example apps/web/.env.local
-# Edit .env.local with your Supabase URL and anon key
+# Optional: run your own sync server, see server/README.md
 
 # Run web app
 pnpm --filter @akarpass/web dev
@@ -110,7 +105,7 @@ Full setup: [docs/SETUP.md](docs/SETUP.md)
 - **pnpm** with `frozen-lockfile` — lockfile is authoritative
 - **Exact versions only** — no `^` or `~` range operators
 - **Minimal dependencies** — prefer Web Crypto API over third-party libs
-- **Audited packages only** — every dependency justified in [docs/ENCRYPTION.md](docs/ENCRYPTION.md)
+- **Few packages** — every dependency justified in [docs/ENCRYPTION.md](docs/ENCRYPTION.md)
 - `pnpm audit` — run before every deploy
 
 ---

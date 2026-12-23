@@ -1,6 +1,6 @@
 [package]
 name = "akarpass-desktop"
-version = "0.3.1"
+version = "0.4.0"
 description = "AkarPass Desktop"
 authors = ["AkarPass Team"]
 edition = "2021"

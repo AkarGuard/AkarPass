@@ -46,7 +46,7 @@ export interface VaultFolder {
  * This object MUST be wiped / discarded when the session locks.
  */
 export interface Vault {
-  /** Vault identity — matches the Supabase `vaults.id` row. */
+  /** Vault identity — matches the server's `vaults.id` row. */
   id: UUID;
   name: string;
   entries: VaultEntry[];

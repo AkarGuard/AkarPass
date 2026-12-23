@@ -5,7 +5,7 @@ import type { AnyEncryptedVaultPayload } from "@akarpass/crypto";
  * The blob is already encrypted — storage layer never sees plaintext.
  */
 export interface StoredVault {
-  /** UUID matching the Supabase vaults.id. */
+  /** UUID matching the server's vaults.id. */
   id: string;
   /** Human-readable vault name (not sensitive). */
   name: string;

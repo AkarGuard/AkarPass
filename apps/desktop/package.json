@@ -1,6 +1,6 @@
 {
   "name": "@akarpass/desktop",
-  "version": "0.3.1",
+  "version": "0.4.0",
   "private": true,
   "description": "AkarPass desktop application (Tauri + React)",
   "scripts": {
@@ -17,7 +17,6 @@
     "@akarpass/storage": "workspace:*",
     "@akarpass/sync": "workspace:*",
     "@akarpass/ui": "workspace:*",
-    "@supabase/supabase-js": "2.46.2",
     "@tauri-apps/api": "2.1.1",
     "@tauri-apps/plugin-opener": "2.2.7",
     "react": "18.3.1",

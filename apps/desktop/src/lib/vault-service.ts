@@ -1,6 +1,6 @@
 /**
  * Desktop vault service — identical logic to the web app's vault-service.
- * Uses IdbStorageDriver (IndexedDB works in Tauri's WebView2) and Supabase sync.
+ * Uses IdbStorageDriver (IndexedDB works in Tauri's WebView2) and cloud sync.
  */
 
 import {
@@ -20,14 +20,10 @@ import {
   type VaultEntry,
 } from "@akarpass/core";
 import { IdbStorageDriver } from "@akarpass/storage";
-import { syncVault, pullRemoteVaults } from "@akarpass/sync";
-import { getSupabaseClient } from "@akarpass/sync";
+import { configureApi, syncVault, pullRemoteVaults } from "@akarpass/sync";
 
-// Initialize Supabase client with Vite env vars before any sync call
-getSupabaseClient(
-  import.meta.env["VITE_SUPABASE_URL"] as string,
-  import.meta.env["VITE_SUPABASE_ANON_KEY"] as string,
-);
+// Only set for self-hosted servers.
+configureApi(import.meta.env["VITE_AKARPASS_API_URL"] as string | undefined);
 
 const storage = new IdbStorageDriver();
 
@@ -99,7 +95,15 @@ export async function deleteVaultEntry(id: string): Promise<void> {
 
 export async function syncActiveVault(): Promise<void> {
   if (!_activeVaultId) return;
-  await syncVault(_activeVaultId, storage);
+  const result = await syncVault(_activeVaultId, storage);
+  if (result.status === "error") throw new Error(result.error);
+  // The open vault must follow a pull, or the next save would overwrite it.
+  if (result.status === "pulled" && _masterPassword) {
+    if (!(await unlockVault(_activeVaultId, _masterPassword))) {
+      lockVault();
+      throw new Error("The master password was changed on another device. Unlock the vault again.");
+    }
+  }
 }
 
 export async function listLocalVaults() {

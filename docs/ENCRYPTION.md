@@ -6,12 +6,12 @@ This document describes the complete cryptographic architecture of AkarPass.
 
 ## Zero-Knowledge Guarantee
 
-The AkarPass server (Supabase) **never** sees:
+The AkarPass server **never** sees:
 - Your master password
 - The vault plaintext
 - Any cryptographic keys
 
-The server stores only opaque encrypted blobs. Even if Supabase were compromised, an attacker would gain nothing decryptable without your master password.
+The server stores only opaque encrypted blobs. Even if the server were compromised, an attacker would gain nothing decryptable without your master password.
 
 ---
 
@@ -182,9 +182,8 @@ For maximum security, use the Tauri desktop app which can leverage OS memory pro
 
 | Package | Version | Justification |
 |---------|---------|---------------|
-| `@noble/post-quantum` | 0.2.1 | ML-KEM-768. Paul Miller's audited noble suite. Zero transitive deps. |
+| `@noble/post-quantum` | 0.2.1 | ML-KEM-768. Paul Miller's noble suite. Self-audited by its author, not independently audited. Zero transitive deps. |
 | `hash-wasm` | 4.11.0 | Argon2id (WASM port of reference impl). 1M+ weekly downloads, well-audited. |
-| `@supabase/supabase-js` | 2.46.2 | Official Supabase client. Used only for auth + encrypted blob storage. |
 
 **Not used** (notable absences):
 - No `bcrypt` (CPU-only, not memory-hard)

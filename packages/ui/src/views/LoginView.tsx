@@ -101,7 +101,7 @@ export function LoginView({ authService, vaultService, navigate }: Props) {
               <Field label="Hesap şifresi">
                 <input style={inputStyle} type="password" value={password} onChange={(e) => setPassword(e.target.value)}
                   autoComplete={mode === "signup" ? "new-password" : "current-password"} required
-                  placeholder="Supabase hesap şifresi" />
+                  placeholder="Hesap şifresi" />
               </Field>
 
               {mode === "signup" && (

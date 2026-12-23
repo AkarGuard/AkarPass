@@ -2,14 +2,10 @@
 
 import { useRouter } from "next/navigation";
 import { UnlockView } from "@akarpass/ui";
-import { supabase } from "@/lib/supabase";
+import { signOut } from "@akarpass/sync";
 import * as vaultService from "@/lib/vault-service";
 
-const authService = {
-  async signOut() {
-    await supabase.auth.signOut();
-  },
-};
+const authService = { signOut };
 
 export default function UnlockPage() {
   const router = useRouter();

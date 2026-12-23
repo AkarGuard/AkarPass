@@ -38,7 +38,7 @@ export async function isBiometricAvailable(): Promise<boolean> {
  * Register a biometric credential for the current user.
  * The credential ID is stored locally and used for subsequent assertions.
  *
- * @param userId       The Supabase user ID (used as user.id in WebAuthn).
+ * @param userId       The account user ID (used as user.id in WebAuthn).
  * @param displayName  User display name for the authenticator prompt.
  */
 export async function registerBiometric(

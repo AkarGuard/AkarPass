@@ -25,8 +25,8 @@ const nextConfig: NextConfig = {
               // Next.js inline scripts (nonce-based in production would be better)
               "script-src 'self' 'unsafe-eval' 'unsafe-inline'",
               "style-src 'self' 'unsafe-inline'",
-              // Supabase + Web Crypto API connections
-              "connect-src 'self' https://*.supabase.co wss://*.supabase.co",
+              // Sync server
+              `connect-src 'self' ${new URL(process.env["NEXT_PUBLIC_AKARPASS_API_URL"] || "https://dash.akarguard.net").origin}`,
               "img-src 'self' data: blob:",
               "font-src 'self'",
               "object-src 'none'",

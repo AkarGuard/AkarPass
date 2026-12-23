@@ -2,7 +2,7 @@
   "name": "@akarpass/sync",
   "version": "0.1.0",
   "private": true,
-  "description": "Optional zero-knowledge cloud sync via Supabase",
+  "description": "Optional zero-knowledge cloud sync with the AkarPass sync server",
   "type": "module",
   "main": "./dist/index.js",
   "module": "./dist/index.js",
@@ -21,8 +21,7 @@
   "dependencies": {
     "@akarpass/core": "workspace:*",
     "@akarpass/crypto": "workspace:*",
-    "@akarpass/storage": "workspace:*",
-    "@supabase/supabase-js": "2.46.2"
+    "@akarpass/storage": "workspace:*"
   },
   "devDependencies": {
     "typescript": "5.6.3"

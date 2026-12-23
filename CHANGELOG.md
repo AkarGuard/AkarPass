@@ -4,6 +4,32 @@ All notable changes to AkarPass are documented here. This project follows
 [Semantic Versioning](https://semver.org/) and the
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) format.
 
+## [0.4.0] — 2026-12-24
+
+### Changed
+
+- **Cloud sync now runs on Akarguard's own server in Spain (EU) instead of
+  Supabase.** The Supabase dependency is gone. The server is open source in
+  [`server/`](server/) and can be self-hosted.
+- **Create a sync account again after updating.** Accounts were not moved.
+  Vaults on your device stay as they are: sign up, unlock the vault with the
+  same master password and press Sync to upload it.
+- Account passwords need at least 10 characters.
+
+### Fixed
+
+- A vault pulled from another device now replaces the open copy. Before, the
+  next save could overwrite the newer data.
+- Two devices syncing at the same moment can no longer overwrite each other.
+- Sync errors are shown instead of being ignored.
+
+### Known limitations
+
+- There is no reset for a forgotten account password yet. The vault on the
+  device is not affected.
+
+---
+
 ## [0.3.1] — 2026-04-19
 
 Follow-up to 0.3.0 polishing two UX issues users hit immediately.
